@@ -62,4 +62,26 @@ class SignupEndpointApplicationTests {
                         }
                         """));
     }
+
+    @Test
+    void signupReturnsErrorWhenEmailFormatIsInvalid() throws Exception {
+        MockMvc mockMvc = MockMvcBuilders.standaloneSetup(new SignupController(new SignupService())).build();
+
+        mockMvc.perform(post("/signup")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "firstname": "Joy",
+                                  "lastname": "Usman",
+                                  "email": "joyusman"
+                                }
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(content().json("""
+                        {
+                          "message": "Email format is invalid"
+                        }
+                        """));
+    }
 }
